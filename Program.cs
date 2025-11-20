@@ -31,8 +31,22 @@ public class GameServer : INetEventListener
 
     public void OnPeerConnected(NetPeer peer)
     {
-        Console.WriteLine($"Cliente conectado: {peer.Address}");
-    }
+    Console.WriteLine($"Cliente conectado: {peer.Address}");
+
+    // Si hay 2 o más clientes conectados, enviar broadcast solo una vez
+    if (server.ConnectedPeerList.Count == 2)  
+    {  
+        var writer = new NetDataWriter();  
+        string mensaje = "{\"jugador\":0,\"pos_x\":0.0,\"pos_y\":0.0,\"pos_z\":0.0,\"obstaculo\":1}";  
+        writer.Put(mensaje);  
+
+        // Enviar a todos los clientes conectados
+        foreach (var p in server.ConnectedPeerList)  
+        {  
+            p.Send(writer, DeliveryMethod.ReliableOrdered);  
+        }  
+        Console.WriteLine("Broadcast inicial enviado a los 2 clientes.");  
+    }  }
 
     public void OnPeerDisconnected(NetPeer peer, DisconnectInfo info)
     {
